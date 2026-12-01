@@ -17,7 +17,7 @@ Status: early. The API will change until Omnitext ships on it.
   [hikashop-nicolas/pdfcraft](https://github.com/hikashop-nicolas/pdfcraft), a thin fork rebased on
   upstream.
 - `pdfcraft.rev` pins the exact fork commit this repository builds. A build is reproducible: same
-  commit, same Cargo.lock, same wasm-bindgen.
+  commit, same Cargo.lock, same wasm-bindgen, same Rust (`rust-toolchain.toml`, which rustup honours).
 - `npm run build:wasm` checks out that commit, builds the wasm and writes `wasm/pdf/`. It needs a
   Rust toolchain with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version in the
   engine's Cargo.lock, and (optionally) `wasm-opt`.

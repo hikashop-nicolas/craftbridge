@@ -1,0 +1,6 @@
+# The Rust both engines are built with. Omnitext's F-Droid build installs the same release by
+# checksum (scripts/fdroid/build-wasm.sh, rust_use), so bump the two together.
+[toolchain]
+channel = "1.99.1"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
