@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { Engine, type WasmModule } from "../src/deck/engine";
+import type { Call } from "../src/deck/protocol";
 
 const dir = new URL("../wasm/deck/", import.meta.url);
 const built = fs.existsSync(new URL("deckcraft_wasm_bg.wasm", dir));
@@ -65,7 +66,7 @@ describe.skipIf(!built)("the real deck engine", () => {
       { op: "renderTransition", index: 1, t: 0.5, scale: 0.3 },
       { op: "transitionFrame", t: 0.5 },
       { op: "renderLayout", master: 0, layout: -1, scale: 0.3 },
-    ] as const) {
+    ] satisfies Call[]) {
       const r = run(e, call);
       expect(r.rgba.length).toBe(r.width * r.height * 4);
     }
