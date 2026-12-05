@@ -131,6 +131,18 @@ describe.skipIf(!built)("the real deck engine", () => {
     expect(run(again, { op: "execute", command: "slide.inspect", params: { index: 1 } }).shapes[0].text).toBe("Second slide Ω é");
   });
 
+  it("names what a .ppt save leaves out", async () => {
+    const ppt = new Uint8Array(fs.readFileSync(new URL("./media/libreoffice-deck.ppt", import.meta.url)));
+    const e = await engine();
+    run(e, { op: "load", name: "deck.ppt", bytes: ppt });
+    expect(run(e, { op: "saveReport", format: "ppt" }).lost).toEqual([]);
+    run(e, { op: "execute", command: "transition.set", params: { kind: "vortex", index: 0 } });
+    const r = run(e, { op: "saveReport", format: "ppt" });
+    expect(r.lost.length).toBeGreaterThan(0);
+    expect([...r.bytes.slice(0, 4)]).toEqual([0xd0, 0xcf, 0x11, 0xe0]);
+    expect(run(e, { op: "saveReport", format: "pptx" }).lost).toEqual([]);
+  });
+
   it("draws a TIFF inside an EMF drawing from the host's PNG copy", async () => {
     const tiff = tinyTiff();
     const e = await engine();

@@ -1,4 +1,4 @@
-import type { Call, CommandInfo, EmbedResult, ErrorCode, Hit, LoadInfo, Overlay, PointerEvent, MasterInfo, Rendered, ShowInfo } from "./protocol";
+import type { Call, CommandInfo, EmbedResult, ErrorCode, Hit, LoadInfo, Overlay, PointerEvent, MasterInfo, Rendered, SaveFormat, SaveReport, ShowInfo } from "./protocol";
 
 /** The slice of the generated `Deck` class the engine uses. */
 export interface WasmDeck {
@@ -66,6 +66,12 @@ export class Engine {
   private deck: WasmDeck | null = null;
 
   constructor(private readonly wasm: WasmModule) {}
+
+  /** The engine's own file as base64 plus what it lost, decoded. */
+  private saveBytes(format: SaveFormat): SaveReport {
+    const r = JSON.parse(this.need().execute("file.saveBytes", JSON.stringify({ format }))) as { data: string; lost?: string[] };
+    return { bytes: unbase64(r.data), lost: r.lost ?? [] };
+  }
 
   private need(): WasmDeck {
     this.deck ??= this.wasm.create();
@@ -163,8 +169,12 @@ export class Engine {
         return { value: out, transfer: [rgba.buffer as ArrayBuffer] };
       }
       case "save": {
-        const bytes = call.format === "ppt" ? unbase64((JSON.parse(this.need().execute("file.saveBytes", JSON.stringify({ format: "ppt" }))) as { data: string }).data) : this.need().save();
+        const bytes = call.format === "ppt" ? this.saveBytes("ppt").bytes : this.need().save();
         return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
+      }
+      case "saveReport": {
+        const r = call.format === "ppt" ? this.saveBytes("ppt") : { bytes: this.need().save(), lost: [] };
+        return { value: r, transfer: [r.bytes.buffer as ArrayBuffer] };
       }
       case "addFont":
         return { value: JSON.parse(this.need().add_font(call.bytes)) as unknown };

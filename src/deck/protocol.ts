@@ -125,11 +125,18 @@ export type Call =
   | { op: "masters" }
   | { op: "renderLayout"; master: number; layout: number; scale: number }
   | { op: "save"; format?: SaveFormat }
+  | { op: "saveReport"; format: SaveFormat }
   | { op: "addFont"; bytes: Uint8Array }
   | { op: "embedFont"; family: string; faces: EmbedFaces };
 
 /** What `save` writes: a .pptx package (the default) or a PowerPoint 97-2003 .ppt file. */
 export type SaveFormat = "pptx" | "ppt";
+
+/** A saved file and what its format could not keep (English, one phrase each; empty for .pptx). */
+export interface SaveReport {
+  bytes: Uint8Array;
+  lost: string[];
+}
 
 /** A font file (TTF, OTF, or a TTC with the face's index). */
 export type EmbedFile = Uint8Array | { bytes: Uint8Array; index: number };

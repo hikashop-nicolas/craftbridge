@@ -1,5 +1,5 @@
 import { EngineError } from "./engine";
-import type { Call, CommandInfo, EmbeddedFontInfo, EmbedFaces, EmbedResult, Hit, LoadInfo, Overlay, PointerEvent, Rendered, MasterInfo, Reply, SaveFormat, ShowInfo, Tool, TriggerPlay } from "./protocol";
+import type { Call, CommandInfo, EmbeddedFontInfo, EmbedFaces, EmbedResult, Hit, LoadInfo, Overlay, PointerEvent, Rendered, MasterInfo, Reply, SaveFormat, SaveReport, ShowInfo, Tool, TriggerPlay } from "./protocol";
 
 export { EngineError };
 export type { CommandInfo, Hit, LoadInfo, Overlay, PointerEvent, Rendered, Tool };
@@ -147,6 +147,11 @@ export class DeckSession {
   /** The presentation as .pptx bytes, or as a PowerPoint 97-2003 .ppt file with `format: "ppt"`. */
   save(format?: SaveFormat): Promise<Uint8Array> {
     return this.call(format ? { op: "save", format } : { op: "save" });
+  }
+
+  /** Like `save`, and also lists what the format could not keep, so the host can ask before a lossy save. */
+  saveReport(format: SaveFormat): Promise<SaveReport> {
+    return this.call({ op: "saveReport", format });
   }
 
   /** Adds a font file (TTF, OTF, TTC) for rendering. */
