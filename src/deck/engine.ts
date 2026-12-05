@@ -173,7 +173,7 @@ export class Engine {
         return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
       }
       case "saveReport": {
-        const r = call.format !== "pptx" ? this.saveBytes(call.format) : { bytes: this.need().save(), lost: [] };
+        const r = this.saveBytes(call.format);
         return { value: r, transfer: [r.bytes.buffer as ArrayBuffer] };
       }
       case "addFont":
