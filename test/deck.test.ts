@@ -166,7 +166,9 @@ describe.skipIf(!built)("the real deck engine", () => {
       const again = await engine();
       run(again, { op: "load", name, bytes });
       expect(JSON.stringify(run(again, { op: "execute", command: "slide.inspect", params: {} }).shapes), name).toContain("Impress Ω é");
-    }
+    }    const caps = run(e, { op: "execute", command: "file.formatCaps", params: { format: "odp" } });
+    expect(caps.commands).toEqual(["insert.zoom"]);
+    expect(caps.transitions.map((t: { id: string }) => t.id)).not.toContain("morph");
   });
 
   it("draws a TIFF inside an EMF drawing from the host's PNG copy", async () => {
