@@ -97,6 +97,24 @@ describe.skipIf(!built)("the real deck engine", () => {
     expect(() => e.handle({ op: "embedFont", family: "Locked", faces: { regular: locked } })).toThrowError(/restricted/);
   });
 
+  it("opens a PowerPoint 97-2003 file and saves it as .pptx", async () => {
+    // Made with this engine (text, shapes, a picture, notes), then saved as .ppt by LibreOffice.
+    const ppt = new Uint8Array(fs.readFileSync(new URL("./media/libreoffice-deck.ppt", import.meta.url)));
+    const e = await engine();
+    run(e, { op: "load", name: "deck.ppt", bytes: ppt });
+    const first = run(e, { op: "execute", command: "slide.inspect", params: { index: 0 } });
+    expect(first.notes).toBe("Speaker notes for slide one");
+    expect(first.shapes.map((s: { kind: string }) => s.kind)).toEqual(expect.arrayContaining(["shape", "picture"]));
+    expect(first.shapes.find((s: { text?: string }) => s.text === "Legacy deck title")).toBeTruthy();
+    expect(first.shapes.find((s: { preset?: string }) => s.preset === "ellipse").fill).toBe("#E13C35");
+    expect(run(e, { op: "execute", command: "slide.inspect", params: { index: 1 } }).shapes[0].text).toBe("Second slide Ω é");
+    const bytes = run(e, { op: "save" }) as Uint8Array;
+    expect(String.fromCharCode(bytes[0]!, bytes[1]!)).toBe("PK");
+    const again = await engine();
+    run(again, { op: "load", name: "deck.pptx", bytes });
+    expect(run(again, { op: "execute", command: "slide.inspect", params: { index: 0 } }).notes).toBe("Speaker notes for slide one");
+  });
+
   it("reports a command that is not available as invalid", async () => {
     const e = await engine();
     expect(() => e.handle({ op: "execute", command: "text.insert", params: { text: "x" } })).toThrowError(/not available|no document/);

@@ -125,3 +125,8 @@ Decoding every picture in the host instead was looked at and set aside: decoding
 pixel-editing command, PDF export (in craft-libs' PDF code) and metafiles, all synchronously, and the encoders
 (compress pictures, image and GIF export) share code with the decoders; perhaps 1 MB more, for a large refactor.
 
+
+Then 15,000,465 bytes since DeckCraft's carry `940aeede`, rebuilt on upstream main of 2026-12-05, which reads
+PowerPoint 97-2003 files (`.ppt`, `.pps`, `.pot`). The `.ppt` reader adds its own code, and craft-metafile, which
+upstream now draws WMF and EMF with, turns the `image` crate's TIFF decoder back on. Giving craft-metafile a feature
+for that would win part of it back.
