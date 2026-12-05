@@ -38,6 +38,14 @@ function base64(bytes: Uint8Array): string {
   return btoa(s);
 }
 
+/** Bytes from the engine's base64 answers. */
+function unbase64(text: string): Uint8Array {
+  const s = atob(text);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
 export class EngineError extends Error {
   constructor(
     readonly code: ErrorCode,
@@ -155,7 +163,7 @@ export class Engine {
         return { value: out, transfer: [rgba.buffer as ArrayBuffer] };
       }
       case "save": {
-        const bytes = this.need().save();
+        const bytes = call.format === "ppt" ? unbase64((JSON.parse(this.need().execute("file.saveBytes", JSON.stringify({ format: "ppt" }))) as { data: string }).data) : this.need().save();
         return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
       }
       case "addFont":

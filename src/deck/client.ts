@@ -1,5 +1,5 @@
 import { EngineError } from "./engine";
-import type { Call, CommandInfo, EmbeddedFontInfo, EmbedFaces, EmbedResult, Hit, LoadInfo, Overlay, PointerEvent, Rendered, MasterInfo, Reply, ShowInfo, Tool, TriggerPlay } from "./protocol";
+import type { Call, CommandInfo, EmbeddedFontInfo, EmbedFaces, EmbedResult, Hit, LoadInfo, Overlay, PointerEvent, Rendered, MasterInfo, Reply, SaveFormat, ShowInfo, Tool, TriggerPlay } from "./protocol";
 
 export { EngineError };
 export type { CommandInfo, Hit, LoadInfo, Overlay, PointerEvent, Rendered, Tool };
@@ -144,9 +144,9 @@ export class DeckSession {
     return this.call({ op: "renderLayout", master, layout, scale });
   }
 
-  /** The presentation as .pptx bytes. */
-  save(): Promise<Uint8Array> {
-    return this.call({ op: "save" });
+  /** The presentation as .pptx bytes, or as a PowerPoint 97-2003 .ppt file with `format: "ppt"`. */
+  save(format?: SaveFormat): Promise<Uint8Array> {
+    return this.call(format ? { op: "save", format } : { op: "save" });
   }
 
   /** Adds a font file (TTF, OTF, TTC) for rendering. */

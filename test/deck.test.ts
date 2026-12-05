@@ -115,8 +115,70 @@ describe.skipIf(!built)("the real deck engine", () => {
     expect(run(again, { op: "execute", command: "slide.inspect", params: { index: 0 } }).notes).toBe("Speaker notes for slide one");
   });
 
+  it("edits a PowerPoint 97-2003 file and saves it back as .ppt", async () => {
+    const ppt = new Uint8Array(fs.readFileSync(new URL("./media/libreoffice-deck.ppt", import.meta.url)));
+    const e = await engine();
+    run(e, { op: "load", name: "deck.ppt", bytes: ppt });
+    run(e, { op: "execute", command: "insert.textBox", params: { rect: [60, 400, 400, 60], text: "Edited in place 42" } });
+    const bytes = run(e, { op: "save", format: "ppt" }) as Uint8Array;
+    // A compound file, not a zip package.
+    expect([...bytes.slice(0, 4)]).toEqual([0xd0, 0xcf, 0x11, 0xe0]);
+    const again = await engine();
+    run(again, { op: "load", name: "deck.ppt", bytes });
+    const first = run(again, { op: "execute", command: "slide.inspect", params: { index: 0 } });
+    expect(first.notes).toBe("Speaker notes for slide one");
+    expect(first.shapes.find((s: { text?: string }) => s.text === "Edited in place 42")).toBeTruthy();
+    expect(run(again, { op: "execute", command: "slide.inspect", params: { index: 1 } }).shapes[0].text).toBe("Second slide Ω é");
+  });
+
+  it("draws a TIFF inside an EMF drawing from the host's PNG copy", async () => {
+    const tiff = tinyTiff();
+    const e = await engine();
+    run(e, { op: "execute", command: "file.new", params: {} });
+    run(e, { op: "execute", command: "slide.new", params: { layout: "blank" } });
+    run(e, { op: "execute", command: "insert.picture", params: { name: "drawing.emf", data: b64(emfDrawing(tiff)), rect: [0, 0, 960, 540] } });
+    const index = run(e, { op: "overlay" }).slides - 1;
+    const blue = (r: { rgba: Uint8Array }) => r.rgba.filter((_, i) => i % 4 === 2 && r.rgba[i]! > 200 && r.rgba[i - 2]! < 50).length;
+    const before = blue(run(e, { op: "render", index, scale: 0.25 }));
+    const list = run(e, { op: "execute", command: "media.undecodable", params: {} });
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ embedded: 0, contentType: "image/tiff" });
+    run(e, { op: "execute", command: "media.setDisplay", params: { media: list[0].media, embedded: 0, data: b64(bluePng) } });
+    expect(blue(run(e, { op: "render", index, scale: 0.25 }))).toBeGreaterThan(before);
+    expect(run(e, { op: "execute", command: "media.undecodable", params: {} })).toEqual([]);
+  });
+
   it("reports a command that is not available as invalid", async () => {
     const e = await engine();
     expect(() => e.handle({ op: "execute", command: "text.insert", params: { text: "x" } })).toThrowError(/not available|no document/);
   });
 });
+
+const b64 = (b: Uint8Array) => Buffer.from(b).toString("base64");
+const cat = (...parts: Uint8Array[]) => new Uint8Array(parts.flatMap((p) => [...p]));
+const u32 = (...v: number[]) => new Uint8Array(new Uint32Array(v).buffer);
+const f32 = (...v: number[]) => new Uint8Array(new Float32Array(v).buffer);
+
+/** A 2 x 2 red RGB TIFF, uncompressed, one strip. */
+function tinyTiff(): Uint8Array {
+  const tag = (id: number, type: number, count: number, value: number) => cat(new Uint8Array(new Uint16Array([id, type]).buffer), u32(count, value));
+  // The IFD ends at 122; three bits-per-sample values follow (122..128), then the strip (128..140).
+  const entries = [tag(256, 3, 1, 2), tag(257, 3, 1, 2), tag(258, 3, 3, 122), tag(259, 3, 1, 1), tag(262, 3, 1, 2), tag(273, 4, 1, 128), tag(277, 3, 1, 3), tag(278, 3, 1, 2), tag(279, 4, 1, 12)];
+  const strip = new Uint8Array([255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0]);
+  return cat(new TextEncoder().encode("II*\0"), u32(8), new Uint8Array([9, 0]), ...entries, u32(0), new Uint8Array(new Uint16Array([8, 8, 8]).buffer), strip);
+}
+
+/** A 100 x 50 px EMF+ drawing whose only record draws `img` (a compressed bitmap) over all of it. */
+function emfDrawing(img: Uint8Array): Uint8Array {
+  const plus = (type: number, flags: number, data: Uint8Array) => cat(new Uint8Array(new Uint16Array([type, flags]).buffer), u32(12 + data.length, data.length), data);
+  let records = cat(plus(0x4001, 0, u32(0xdbc01002, 0, 96, 96)), plus(0x4008, 0x0500, cat(u32(0xdbc01002, 1, 2, 2, 0, 0, 1), img)), plus(0x401a, 0, cat(u32(0, 2), f32(0, 0, 2, 2), f32(0, 0, 100, 50))), plus(0x4002, 0, new Uint8Array()));
+  records = cat(records, new Uint8Array((4 - (records.length % 4)) % 4));
+  const comment = cat(u32(70, 16 + records.length, 4 + records.length), new TextEncoder().encode("EMF+"), records);
+  const eof = u32(14, 20, 0, 16, 20);
+  const total = 88 + comment.length + eof.length;
+  const header = cat(u32(1, 88, 0, 0, 99, 49, 0, 0, 2646, 1323, 0x464d4520, 0x10000, total, 3), new Uint8Array([1, 0, 0, 0]), u32(0, 0, 0, 1920, 1080, 508, 286));
+  return cat(header, comment, eof);
+}
+
+/** A 2 x 2 solid blue PNG. */
+const bluePng = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR4nGNgYPj/H4KhDAA/0gf5tBJPzQAAAABJRU5ErkJggg==", "base64"));

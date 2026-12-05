@@ -130,3 +130,11 @@ Then 15,000,465 bytes since DeckCraft's carry `940aeede`, rebuilt on upstream ma
 PowerPoint 97-2003 files (`.ppt`, `.pps`, `.pot`). The `.ppt` reader adds its own code, and craft-metafile, which
 upstream now draws WMF and EMF with, turns the `image` crate's TIFF decoder back on. Giving craft-metafile a feature
 for that would win part of it back.
+
+Then 14,605,210 bytes since DeckCraft's carry `c9e15c86`. craft-metafile's TIFF decoder is a default-on `tiff`
+feature (storytold/craft-libs#5486), turned on only by deckcraft-render's `tiff-webp`, so `tiff` is out of the module
+again (539 KB). A TIFF or WebP inside an EMF/EMF+ drawing is listed by `media.undecodable` with an `embedded`
+index, and `media.setDisplay` with that index takes the host's PNG for it. The engine also writes `.ppt`
+(storytold/craft-libs#5488): the reader is about 104 KB and the writer about 144 KB. The rest of the gap to
+13,333,678 is upstream growth since then, mostly the craft facade that deckcraft-fonts now pulls in (ICU data,
+hyphenation, brotli, accesskit, craft-rtf, toml).
