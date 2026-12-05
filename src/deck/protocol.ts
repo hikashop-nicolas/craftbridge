@@ -129,8 +129,9 @@ export type Call =
   | { op: "addFont"; bytes: Uint8Array }
   | { op: "embedFont"; family: string; faces: EmbedFaces };
 
-/** What `save` writes: a .pptx package (the default) or a PowerPoint 97-2003 .ppt file. */
-export type SaveFormat = "pptx" | "ppt";
+/** What `save` writes: a .pptx package (the default), a PowerPoint 97-2003 .ppt file, or an OpenDocument
+ * presentation (.odp), template (.otp) or flat XML file (.fodp). */
+export type SaveFormat = "pptx" | "ppt" | "odp" | "otp" | "fodp";
 
 /** A saved file and what its format could not keep (English, one phrase each; empty for .pptx). */
 export interface SaveReport {
