@@ -146,3 +146,6 @@ transitions, real tables, the table style baking before a .ppt save, the save fo
 Then 15,141,849 bytes (+358,872) with DeckCraft's `feat/odp` 5af2ad6d on carry bbd301c4, which opens and saves
 LibreOffice presentations (`.odp`, `.otp`, flat `.fodp`) with their masters, charts, animations, click actions and
 transitions: the OpenDocument reader and writer, its ODF chart objects and craft-odf's package code.
+
+Then 15,154,628 bytes (+12,779) at e2dcdfc3: .odp table templates and cell borders, and LibreOffice transitions
+that have no PowerPoint twin kept as they were.
