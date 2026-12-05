@@ -154,6 +154,21 @@ describe.skipIf(!built)("the real deck engine", () => {
     expect(run(e, { op: "execute", command: "file.formatCaps", params: { format: "pptx" } }).transitions).toBeNull();
   });
 
+  it("saves OpenDocument presentations that reopen with the edit", async () => {
+    const e = await engine();
+    run(e, { op: "execute", command: "file.new", params: {} });
+    run(e, { op: "execute", command: "insert.textBox", params: { rect: [60, 200, 400, 60], text: "Impress Ω é" } });
+    const odp = run(e, { op: "save", format: "odp" }) as Uint8Array;
+    expect(new TextDecoder().decode(odp.slice(38, 85))).toBe("application/vnd.oasis.opendocument.presentation");
+    const fodp = run(e, { op: "save", format: "fodp" }) as Uint8Array;
+    expect(new TextDecoder().decode(fodp.slice(0, 400))).toContain("<office:document");
+    for (const [name, bytes] of [["a.odp", odp], ["a.otp", run(e, { op: "save", format: "otp" })], ["a.fodp", fodp]] as const) {
+      const again = await engine();
+      run(again, { op: "load", name, bytes });
+      expect(JSON.stringify(run(again, { op: "execute", command: "slide.inspect", params: {} }).shapes), name).toContain("Impress Ω é");
+    }
+  });
+
   it("draws a TIFF inside an EMF drawing from the host's PNG copy", async () => {
     const tiff = tinyTiff();
     const e = await engine();

@@ -169,11 +169,11 @@ export class Engine {
         return { value: out, transfer: [rgba.buffer as ArrayBuffer] };
       }
       case "save": {
-        const bytes = call.format === "ppt" ? this.saveBytes("ppt").bytes : this.need().save();
+        const bytes = call.format && call.format !== "pptx" ? this.saveBytes(call.format).bytes : this.need().save();
         return { value: bytes, transfer: [bytes.buffer as ArrayBuffer] };
       }
       case "saveReport": {
-        const r = call.format === "ppt" ? this.saveBytes("ppt") : { bytes: this.need().save(), lost: [] };
+        const r = call.format !== "pptx" ? this.saveBytes(call.format) : { bytes: this.need().save(), lost: [] };
         return { value: r, transfer: [r.bytes.buffer as ArrayBuffer] };
       }
       case "addFont":

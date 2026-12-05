@@ -144,7 +144,7 @@ export class DeckSession {
     return this.call({ op: "renderLayout", master, layout, scale });
   }
 
-  /** The presentation as .pptx bytes, or as a PowerPoint 97-2003 .ppt file with `format: "ppt"`. */
+  /** The presentation as .pptx bytes, or in another `format` (.ppt, .odp, .otp, .fodp). */
   save(format?: SaveFormat): Promise<Uint8Array> {
     return this.call(format ? { op: "save", format } : { op: "save" });
   }
