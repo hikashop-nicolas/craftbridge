@@ -143,6 +143,17 @@ describe.skipIf(!built)("the real deck engine", () => {
     expect(run(e, { op: "saveReport", format: "pptx" }).lost).toEqual([]);
   });
 
+  it("says what a .ppt keeps, so a host offers only that", async () => {
+    const e = await engine();
+    run(e, { op: "execute", command: "file.new", params: {} });
+    const caps = run(e, { op: "execute", command: "file.formatCaps", params: { format: "ppt" } });
+    const ids = caps.transitions.map((t: { id: string }) => t.id);
+    expect(ids).toContain("fade");
+    expect(ids).not.toContain("vortex");
+    expect(caps.commands).toContain("insert.chart");
+    expect(run(e, { op: "execute", command: "file.formatCaps", params: { format: "pptx" } }).transitions).toBeNull();
+  });
+
   it("draws a TIFF inside an EMF drawing from the host's PNG copy", async () => {
     const tiff = tinyTiff();
     const e = await engine();
