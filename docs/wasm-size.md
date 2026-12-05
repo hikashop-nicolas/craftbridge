@@ -138,3 +138,7 @@ index, and `media.setDisplay` with that index takes the host's PNG for it. The e
 (storytold/craft-libs#5488): the reader is about 104 KB and the writer about 144 KB. The rest of the gap to
 13,333,678 is upstream growth since then, mostly the craft facade that deckcraft-fonts now pulls in (ICU data,
 hyphenation, brotli, accesskit, craft-rtf, toml).
+
+At deckcraft carry bbd301c4 the deck wasm is 14,782,977 bytes (+177,767 over 14,605,210): .ppt slide
+transitions, real tables, the table style baking before a .ppt save, the save format capabilities
+(`file.formatCaps`), and the reader switch from deckcraft's own .ppt crate to craft-ppt-binary.
