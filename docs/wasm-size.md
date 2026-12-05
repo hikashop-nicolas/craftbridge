@@ -143,6 +143,6 @@ At deckcraft carry bbd301c4 the deck wasm is 14,782,977 bytes (+177,767 over 14,
 transitions, real tables, the table style baking before a .ppt save, the save format capabilities
 (`file.formatCaps`), and the reader switch from deckcraft's own .ppt crate to craft-ppt-binary.
 
-Then 15,134,819 bytes (+351,842) with DeckCraft's `feat/odp` 6d41f6bd on carry bbd301c4, which opens and saves
+Then 15,141,849 bytes (+358,872) with DeckCraft's `feat/odp` 5af2ad6d on carry bbd301c4, which opens and saves
 LibreOffice presentations (`.odp`, `.otp`, flat `.fodp`) with their masters, charts, animations, click actions and
 transitions: the OpenDocument reader and writer, its ODF chart objects and craft-odf's package code.
