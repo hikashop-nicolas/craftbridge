@@ -109,7 +109,7 @@ export class PdfDocument {
     await this.call({ op: "addText", page, view, text, style });
   }
 
-  /** Adds a picture (PNG, JPEG, TIFF, GIF, BMP) over `view`, or at its natural size in the middle. */
+  /** Adds a picture (PNG, JPEG, JPEG 2000, GIF, BMP, PCX) over `view`, or at its natural size in the middle. */
   async addImage(page: number, name: string, bytes: Uint8Array, view?: Box): Promise<void> {
     await this.call({ op: "addImage", page, name, bytes, view });
   }
@@ -386,7 +386,7 @@ export class PdfDocument {
     return this.call({ op: "setLayerVisible", index, visible });
   }
 
-  /** Puts a picture on the page as a stamp (an image file: PNG, JPEG, TIFF, GIF, BMP). */
+  /** Puts a picture on the page as a stamp (an image file: PNG, JPEG, JPEG 2000, GIF, BMP, PCX). */
   async addPictureStamp(page: number, view: Box, name: string, bytes: Uint8Array): Promise<void> {
     await this.call({ op: "addPictureStamp", page, view, name, bytes });
   }
