@@ -38,11 +38,13 @@ input="$here/vendor/fonts-input"
   -p pdfcraft-edit --features pdfcraft-edit/lstm-line-break $SIZE_CONFIG)
 out="$here/wasm/pdf"
 rm -rf "$out"
-wasm-bindgen --target web --out-dir "$out" --out-name pdfcraft_wasm \
+# No default module path: the worker loads the brotli copy, so a bundler must not emit the plain module.
+wasm-bindgen --target web --omit-default-module-path --out-dir "$out" --out-name pdfcraft_wasm \
   "${CARGO_TARGET_DIR:-$src/target}/wasm32-unknown-unknown/release/pdfcraft_wasm.wasm"
 "$here/scripts/copy-fonts.sh"
 if [ -z "${SKIP_WASM_OPT:-}" ] && command -v wasm-opt >/dev/null 2>&1; then
   wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals \
     "$out/pdfcraft_wasm_bg.wasm" -o "$out/pdfcraft_wasm_bg.wasm"
 fi
+node "$here/scripts/compress-wasm.mjs" "$out/pdfcraft_wasm_bg.wasm"
 ls -l "$out"

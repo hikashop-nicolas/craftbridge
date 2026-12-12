@@ -22,6 +22,10 @@ Status: early. The API will change until Omnitext ships on it.
   Rust toolchain with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version in the
   engine's Cargo.lock, and (optionally) `wasm-opt`.
 - `src/pdf/` is the TypeScript side: a worker that owns the wasm module and a small promise API.
+- Each build also writes the module brotli-compressed (`*_bg.wasm.br`), and the workers load that copy:
+  it is about 30% smaller than the deflate an APK or a web server applies. The glue has no default
+  module path, so a bundler emits only the `.br`. A worker decodes it once and keeps the plain module
+  in Cache Storage (`src/engine-source.ts`). The plain `.wasm` stays in `wasm/` for Node tests.
 
 ## Fonts
 

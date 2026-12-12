@@ -37,11 +37,13 @@ fi
 (cd "$src" && CRAFT_FONTS_EXTERNAL_CJK=1 CRAFT_FONTS_DIR="$here/vendor/fonts-input" CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 cargo build -p deckcraft-wasm --no-default-features --target wasm32-unknown-unknown --release --locked $SIZE_CONFIG)
 out="$here/wasm/deck"
 rm -rf "$out"
-wasm-bindgen --target web --out-dir "$out" --out-name deckcraft_wasm \
+# No default module path: the worker loads the brotli copy, so a bundler must not emit the plain module.
+wasm-bindgen --target web --omit-default-module-path --out-dir "$out" --out-name deckcraft_wasm \
   "${CARGO_TARGET_DIR:-$src/target}/wasm32-unknown-unknown/release/deckcraft_wasm.wasm"
 "$here/scripts/copy-fonts.sh"
 if [ -z "${SKIP_WASM_OPT:-}" ] && command -v wasm-opt >/dev/null 2>&1; then
   wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-simd \
     "$out/deckcraft_wasm_bg.wasm" -o "$out/deckcraft_wasm_bg.wasm"
 fi
+node "$here/scripts/compress-wasm.mjs" "$out/deckcraft_wasm_bg.wasm"
 ls -l "$out"
