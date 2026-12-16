@@ -1,5 +1,5 @@
-// Faces for scripts the module does not carry; `session.addFont` takes the bytes once a document needs them. The Latin,
-// Arabic and Hebrew files are for other code that subsets a face itself (scoredit's PDF export): the engines embed their own.
+// Faces for scripts the module does not carry (the web build embeds Inter only); `session.addFont` takes the bytes once a
+// document needs them. `hans` also has the Traditional characters. Other code uses them too (scoredit's PDF export).
 export const deckFontUrls = {
   japanese: new URL("../../wasm/fonts/BIZUDPGothic-Regular.ttf", import.meta.url).href,
   hangul: new URL("../../wasm/fonts/NanumGothic-Regular.ttf", import.meta.url).href,
@@ -7,4 +7,5 @@ export const deckFontUrls = {
   latin: new URL("../../wasm/fonts/Inter-Regular.ttf", import.meta.url).href,
   arabic: new URL("../../wasm/fonts/NotoSansArabic.ttf", import.meta.url).href,
   hebrew: new URL("../../wasm/fonts/NotoSansHebrew-Regular.ttf", import.meta.url).href,
+  thai: new URL("../../wasm/fonts/NotoSansThai.ttf", import.meta.url).href,
 };

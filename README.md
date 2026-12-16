@@ -34,14 +34,14 @@ Chinese from fonts built into the wasm, as vector glyphs (no font file ends up i
 
 - Latin, Greek and Cyrillic: Inter, bundled with the engine.
 - Japanese: BIZ UDPGothic from [craft-fonts](https://github.com/storytold/craft-fonts), pinned in `craft-fonts.rev`.
-- Simplified Chinese: `fonts/omnitext-hans/`, a 1.5 MB subset of Noto Sans CJK SC (GB 2312: 6763 hanzi and
-  682 symbols), made by `scripts/make-hans-subset.py`. SIL OFL 1.1, renamed as the licence asks.
+- Chinese: `fonts/omnitext-hans/`, a subset of Noto Sans CJK SC (GB 2312 for Simplified Chinese, and the hanzi of
+  Big5 for Traditional), made by `scripts/make-hans-subset.py`. SIL OFL 1.1, renamed as the licence asks.
 - Arabic, Hebrew, Thai and Devanagari come from craft-fonts too.
 
 `npm run build:wasm` assembles these into the engine's font input. Korean and the other scripts have no face yet.
 
 `wasm/fonts/` also serves files that code outside the engines fetches on first use (`deckFontUrls`): the Japanese,
-Korean and Simplified Chinese faces, and Inter (Latin, Greek, Cyrillic), Noto Sans Arabic and Noto Sans Hebrew from
+Korean and Chinese faces, and Inter (Latin, Greek, Cyrillic), Noto Sans Arabic, Hebrew and Thai from
 craft-fonts, unmodified, all SIL OFL 1.1. Each file has its licence beside it (`<name>.OFL.txt`), for hosts to ship
 with it.
 
