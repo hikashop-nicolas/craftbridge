@@ -1,6 +1,6 @@
 // The engines ship brotli-compressed (scripts/compress-wasm.mjs). A worker decodes its module once
 // and keeps the plain copy in Cache Storage, so later opens stream-compile from there.
-import decompress from "brotli/decompress";
+import { decompress } from "brotli/decompress";
 
 const CACHE = "craftbridge-engines";
 
@@ -18,7 +18,7 @@ export async function engineModule(url: URL): Promise<Response> {
   const bytes = new Uint8Array(await res.arrayBuffer());
   // A server that sends .br with Content-Encoding: br has the browser decode it already.
   const isWasm = bytes[0] === 0 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d;
-  const plain = isWasm ? bytes : decompress(bytes);
+  const plain = isWasm ? bytes : (decompress(bytes) as Uint8Array<ArrayBuffer>);
   const module = new Response(plain, { headers: { "content-type": "application/wasm" } });
   if (cache) {
     await cache.put(key, module.clone()).catch(() => {});
